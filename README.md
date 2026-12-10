@@ -59,8 +59,9 @@ exe and settings and themes stay beside it.
 To remove it, run `BriskMarkdown.exe --unregister`, delete the exe, and delete
 `%APPDATA%\BriskMarkdown`.
 
-> Windows SmartScreen may warn about an unrecognized app the first time, because the release
-> is not code-signed. Choose **More info › Run anyway**, or build it yourself from source.
+> Releases are code-signed (Azure Artifact Signing). A newly signed app can still get a
+> SmartScreen warning until it has been downloaded enough to earn reputation; choose
+> **More info › Run anyway**, or build it yourself from source.
 
 ## Keyboard
 

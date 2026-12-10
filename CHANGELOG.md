@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 (2026-12-10)
+
+- The release exe is now code-signed, so Windows shows a named publisher instead of
+  "Unknown publisher". Releases are built, tested and signed by GitHub Actions from the tagged
+  source.
+- No changes to the program itself.
+
 ## 0.1.1 (2026-11-19)
 
 - Faster first frame on busy desktops: the window is drawn before it takes focus, and rarely
