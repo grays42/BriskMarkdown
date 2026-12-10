@@ -53,8 +53,8 @@ These are candidates, not commitments:
 
 - Canonical source: the maintainer's workspace checkout (`T:/Projects/BriskMarkdown`);
   remote: `github.com/grays42/BriskMarkdown` (public, authorized by the owner 2026-11-19).
-- Build output goes to a local disk via `CARGO_TARGET_DIR` (for example
-  `F:\Scratch\BriskMarkdown\target` on the build server); nothing generated is committed except
+- Build output goes to a local disk via `CARGO_TARGET_DIR` (a scratch folder
+  outside the checkout); nothing generated is committed except
   `docs/images/` and `assets/icon.*`.
 - Releases are GitHub releases with `BriskMarkdown.exe` attached.
 - `AGENTS.md` is written for public contributors; the maintainer's workspace rules are reached

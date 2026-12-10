@@ -5,6 +5,8 @@
 <p align="center"><b>A Markdown notepad for Windows that opens instantly.</b><br>
 One small .exe. Styled reading by default, the plain source one keystroke away.</p>
 
+<p align="center"><a href="https://github.com/grays42/BriskMarkdown/releases/latest"><b>Download BriskMarkdown.exe</b></a> (1.3 MB, Windows 10 and 11, nothing to install)</p>
+
 <p align="center"><img src="docs/images/dark.png" width="820" alt="BriskMarkdown showing a styled Markdown document in the dark theme"></p>
 
 ## Why
