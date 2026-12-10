@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release
+      - name: Test
+        run: cargo test --release
+      - name: Check the exe stays small and self-contained
+        shell: pwsh
+        run: |
+          $exe = Get-Item target\release\BriskMarkdown.exe
+          "{0:N0} bytes" -f $exe.Length
+          if ($exe.Length -gt 3MB) { throw "BriskMarkdown.exe grew past 3 MB" }
+      - name: Render the showcase document
+        run: target\release\BriskMarkdown.exe --png docs\samples\showcase.md showcase.png --width 1000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BriskMarkdown-exe
+          path: target/release/BriskMarkdown.exe
