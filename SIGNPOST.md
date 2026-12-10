@@ -71,3 +71,5 @@ These are candidates, not commitments:
 - Releasing: bump `Cargo.toml` version, add a `## X.Y.Z` section to `CHANGELOG.md`, commit, then
   push tag `vX.Y.Z`. `.github/workflows/release.yml` builds, tests, signs (Azure Artifact Signing,
   signing identity in the repository's `release` environment) and publishes the GitHub release.
+  Then update the winget package (`grays42.BriskMarkdown` in `microsoft/winget-pkgs`):
+  `wingetcreate update grays42.BriskMarkdown -v X.Y.Z -u <release exe URL> --submit`.
