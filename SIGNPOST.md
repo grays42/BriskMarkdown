@@ -56,7 +56,8 @@ These are candidates, not commitments:
 - Build output goes to a local disk via `CARGO_TARGET_DIR` (a scratch folder
   outside the checkout); nothing generated is committed except
   `docs/images/` and `assets/icon.*`.
-- Releases are GitHub releases with `BriskMarkdown.exe` attached.
+- Releases are GitHub releases with the signed `BriskMarkdown.exe` and its SHA-256 attached, made by
+  the release workflow from a version tag.
 - `AGENTS.md` is written for public contributors; the maintainer's workspace rules are reached
   through its "Maintainer's workspace" pointer, not copied in (a deliberate, documented
   deviation from the workspace template, because this repository is public).
@@ -67,5 +68,6 @@ These are candidates, not commitments:
   corpus.
 - Changing the look: `themes/*.css` and `docs/themes.md`; new hooks in `src/theme.rs`.
 - Changing input, editing or the window: `src/app.rs`, `src/editor.rs`; run `tools/ui_test.py`.
-- Releasing: bump `Cargo.toml` version, build, test, tag `vX.Y.Z`, create a GitHub release with
-  the exe.
+- Releasing: bump `Cargo.toml` version, add a `## X.Y.Z` section to `CHANGELOG.md`, commit, then
+  push tag `vX.Y.Z`. `.github/workflows/release.yml` builds, tests, signs (Azure Artifact Signing,
+  signing identity in the repository's `release` environment) and publishes the GitHub release.

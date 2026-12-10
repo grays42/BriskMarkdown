@@ -1,0 +1,88 @@
+name: Release
+
+# Pushing a tag vX.Y.Z builds, tests and signs BriskMarkdown.exe, then publishes a GitHub
+# release with the exe, its SHA-256 and the matching CHANGELOG.md section.
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  release:
+    runs-on: windows-latest
+    environment: release
+    permissions:
+      contents: write   # create the release
+      id-token: write   # sign in to Azure without a stored password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check the tag matches Cargo.toml
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ("v$version" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} does not match Cargo.toml version $version" }
+
+      - name: Build
+        run: cargo build --release
+      - name: Test
+        run: cargo test --release
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: https://eus.codesigning.azure.net/
+          signing-account-name: grayssigning
+          certificate-profile-name: public-trust
+          files: ${{ github.workspace }}\target\release\BriskMarkdown.exe
+          file-digest: SHA256
+          timestamp-digest: SHA256
+          description: BriskMarkdown
+          description-url: https://github.com/grays42/BriskMarkdown
+          exclude-environment-credential: true
+          exclude-workload-identity-credential: true
+          exclude-managed-identity-credential: true
+          exclude-shared-token-cache-credential: true
+          exclude-visual-studio-credential: true
+          exclude-visual-studio-code-credential: true
+          exclude-azure-cli-credential: false
+          exclude-azure-powershell-credential: true
+          exclude-azure-developer-cli-credential: true
+          exclude-interactive-browser-credential: true
+
+      - name: Verify the signature
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature target\release\BriskMarkdown.exe
+          "Status: $($sig.Status)  Signer: $($sig.SignerCertificate.Subject)  Timestamped: $($null -ne $sig.TimeStamperCertificate)"
+          if ($sig.Status -ne 'Valid') { throw "Signature is not valid: $($sig.StatusMessage)" }
+          if ($null -eq $sig.TimeStamperCertificate) { throw "Signature has no timestamp" }
+
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart('v')
+          Copy-Item target\release\BriskMarkdown.exe BriskMarkdown.exe
+          $hash = (Get-FileHash BriskMarkdown.exe -Algorithm SHA256).Hash.ToLower()
+          [IO.File]::WriteAllText("BriskMarkdown.exe.sha256", "$hash  BriskMarkdown.exe`n")
+
+          # Notes: the CHANGELOG.md section for this version, plus the download line.
+          $lines = Get-Content CHANGELOG.md
+          $start = ($lines | Select-String -Pattern "^## $([regex]::Escape($version))\b").LineNumber
+          if (-not $start) { throw "CHANGELOG.md has no '## $version' section" }
+          $section = @()
+          foreach ($l in $lines[$start..($lines.Count - 1)]) { if ($l -match '^## ') { break }; $section += $l }
+          $notes = "BriskMarkdown is a Markdown notepad for Windows that opens instantly: one small .exe, styled reading by default, the plain source one keystroke away (Ctrl+/). Download BriskMarkdown.exe below and run it; there is nothing to install.`n" + ($section -join "`n") + "`n`nSHA-256 is in ``BriskMarkdown.exe.sha256``."
+          [IO.File]::WriteAllText("notes.md", $notes)
+
+          gh release create $tag BriskMarkdown.exe BriskMarkdown.exe.sha256 --title "BriskMarkdown $version" --notes-file notes.md
