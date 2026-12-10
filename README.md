@@ -98,6 +98,12 @@ The C runtime is linked statically (`.cargo/config.toml`), so the exe runs on an
 10/11 machine as-is. [docs/design.md](docs/design.md) explains how it works and how it's
 tested.
 
+## Support
+
+BriskMarkdown is free, with no ads, telemetry or donation requests. It's maintained as time
+allows and comes with no support promise. Bug reports are welcome as
+[issues](https://github.com/grays42/BriskMarkdown/issues); see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 [MIT](LICENSE). Math is shown as readable Unicode rather than typeset TeX. Mermaid diagrams are

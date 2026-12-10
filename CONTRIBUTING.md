@@ -1,6 +1,9 @@
 # Contributing
 
-Bug reports, test files that render badly, and pull requests are welcome.
+BriskMarkdown is a small free tool, released as is and maintained when time allows. Bug reports,
+test files that render badly, and pull requests are welcome, but there is no support promise:
+replies and releases may be slow, and a pull request that doesn't fit the goals below may be declined.
+Forking is always fine; it's MIT licensed.
 
 ## Before you start
 
